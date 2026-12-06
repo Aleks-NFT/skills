@@ -27,6 +27,26 @@ Bankr Skills equip builders with plug-and-play tools to build more powerful agen
 | [Quicknode](https://www.quicknode.com) | [quicknode](quicknode/) | Blockchain RPC and data access for all supported chains. Native/token balances, gas estimation, transaction status, and onchain queries for Base, Ethereum, Polygon, Solana, and Unichain. Supports API key and x402 pay-per-request access. |
 | [Hydrex](https://hydrex.fi) | [hydrex](hydrex/) | Liquidity pools on Base. Lock HYDX for voting power, vote on pool strategies, deposit single-sided liquidity into auto-managed vaults, and claim oHYDX rewards. |
 
+## JARVIS Agent Skills
+
+Skills for building ДЖАРВІС (JARVIS) — a personal, Ukrainian-speaking AI
+assistant (persona, memory, tools, security, and the first MVP use case).
+See [jarvis-core/references/agent-spec.md](jarvis-core/references/agent-spec.md)
+for the full agent specification.
+
+| Skill | Description |
+| --- | --- |
+| [jarvis-core](jarvis-core/) | Core persona and behavior spec: warm-but-strict Ukrainian assistant, concise answers, proactive next steps, one clarifying question max. |
+| [memory](memory/) | Session + long-term memory: SQLite history, markdown memory files, local embeddings — nothing leaves the owner's machine. |
+| [file-ops](file-ops/) | Local file operations: read/write/search/organize within an allowed scope. |
+| [web-research](web-research/) | Sourced web research: search, fetch to markdown, cross-check, concise Ukrainian summary with links. |
+| [browser-ops](browser-ops/) | Browser automation for sites without an API (job boards, government portals), snapshot-based. |
+| [git-ops](git-ops/) | Git workflow: task branches, focused commits, no protected-branch writes. |
+| [telegram-interface](telegram-interface/) | Telegram Bot API as the main UI: long polling, owner-only access, systemd service. |
+| [scheduler](scheduler/) | Proactive cron/systemd jobs and reminders (Europe/Kyiv) that report to Telegram. |
+| [ua-job-monitor](ua-job-monitor/) | MVP use case: monitor UA defense/IT vacancies (ЗСУ/ГУР/СБУ/ДПСУ, mod.gov.ua, DOU, Work.ua), rank them, draft applications. |
+| [secrets-privacy](secrets-privacy/) | Hard guardrails: secrets never leak; personal/financial/geolocation data stay local. |
+
 ## Adding a Skill
 
 1. Fork this repo and create a branch.
