@@ -85,4 +85,3 @@ jobs:
               print("FAIL:", f)
           sys.exit(1 if failures else 0)
           PYEOF
-EOF
