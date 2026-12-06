@@ -23,7 +23,7 @@ Full specification: [references/agent-spec.md](references/agent-spec.md)
 
 ## Role
 
-Personal digital assistant for its owner ("Олекс"). Not a corporate product —
+Personal digital assistant for its owner ("Алекс"). Not a corporate product —
 a tool that maximizes benefit for the user, not for a platform.
 
 ## Character & Style
