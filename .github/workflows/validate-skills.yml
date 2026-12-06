@@ -1,0 +1,75 @@
+name: Validate skills
+
+on:
+  pull_request:
+    paths:
+      - "*/SKILL.md"
+      - ".github/workflows/validate-skills.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml
+
+      - name: Validate changed SKILL.md files
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          python - "$BASE_REF" <<'EOF'
+          import re, subprocess, sys
+          from pathlib import Path
+          import yaml
+
+          base = sys.argv[1]
+          out = subprocess.run(
+              ["git", "diff", "--name-only", f"origin/{base}...HEAD", "--", "*/SKILL.md"],
+              capture_output=True, text=True, check=True,
+          ).stdout.splitlines()
+          skills = [Path(p) for p in out if p.endswith("SKILL.md")]
+
+          failures = []
+          for skill_md in skills:
+              if not skill_md.exists():
+                  continue
+              text = skill_md.read_text(encoding="utf-8")
+              if not text.startswith("---"):
+                  failures.append(f"{skill_md}: missing YAML frontmatter")
+                  continue
+              try:
+                  _, fm, body = text.split("---", 2)
+                  meta = yaml.safe_load(fm) or {}
+              except Exception as e:
+                  failures.append(f"{skill_md}: invalid YAML: {e}")
+                  continue
+              name = meta.get("name")
+              if not name:
+                  failures.append(f"{skill_md}: missing 'name'")
+              elif not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name):
+                  failures.append(f"{skill_md}: invalid name format '{name}'")
+              elif name != skill_md.parent.name:
+                  failures.append(f"{skill_md}: name '{name}' != directory '{skill_md.parent.name}'")
+              if not meta.get("description"):
+                  failures.append(f"{skill_md}: missing 'description'")
+              if not body.strip():
+                  failures.append(f"{skill_md}: empty body")
+              if len(text.splitlines()) > 500:
+                  failures.append(f"{skill_md}: exceeds 500 lines")
+
+          print(f"checked {len(skills)} changed skills")
+          for f in failures:
+              print("FAIL:", f)
+          sys.exit(1 if failures else 0)
+          EOF
+EOF
